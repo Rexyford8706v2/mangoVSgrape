@@ -589,7 +589,7 @@ roster=F.slice();$('n2').textContent='';roster.forEach((f,i)=>$('n'+i).textConte
 const names=t?NM:NAMES;$('cds').innerHTML=names.map((n,i)=>'<div class="s"><b>'+(i+1)+'</b><small'+(n[0]==='Torah readings'?' style="font-size:10px"':'')+'>'+n[0]+'</small>'+(n[2]?'<small'+(n[0]==='Torah readings'?' style="font-size:10px"':'')+'><i>'+n[2]+'</i></small>':'')+'<u></u></div>').join('');
 if(hardMode)spawnPickup()}
 function spawnPickup(){const corners=[[4-LX,4-LZ],[LX-4,4-LZ],[4-LX,LZ-4],[LX-4,LZ-4]];const c=corners[Math.random()*4|0];const g=new T.Group();const k=kippah(1.5);g.add(k);const n=starKeychain(1.1);n.position.set(2.2,1.6,0);g.add(n);g.position.set(c[0],gh(c[0],c[1])+1.6,c[1]);scene.add(g);pickup={mesh:g,x:c[0],z:c[1],taken:false}}
-function grabPickup(f){if(!pickup||pickup.taken)return;pickup.taken=true;scene.remove(pickup.mesh);if(f.team===0&&f===F[0]){secret.active=true;f.secret=true;f.maxhp=f.hp=273;powerUpOutfit(f);$('n0').textContent='You: Rabbi Axelberg';$('cds').innerHTML=SECRET.map((n,i)=>'<div class="s"><b>'+(i+1)+'</b><small'+(n[0]==='Torah readings'?' style="font-size:10px"':'')+'>'+n[0]+'</small>'+(n[2]?'<small'+(n[0]==='Torah readings'?' style="font-size:10px"':'')+'><i>'+n[2]+'</i></small>':'')+'<u></u></div>').join('');say('SECRET MOVESET UNLOCKED!',2);speak('Secret moveset unlocked')}else{hurt(f,10);f.push.set(rnd(-1,1),0,rnd(-1,1)).setLength(14);say('Starfruit zaps!',1)}}
+function grabPickup(f){if(!pickup||pickup.taken)return;pickup.taken=true;scene.remove(pickup.mesh);if(f.team===0&&f===F[0]){secret.active=true;f.secret=true;f.maxhp=f.hp=273;powerUpOutfit(f);$('n0').textContent='You: Rabbi Rabbi Axelberg';$('cds').innerHTML=SECRET.map((n,i)=>'<div class="s"><b>'+(i+1)+'</b><small'+(n[0]==='Torah readings'?' style="font-size:10px"':'')+'>'+n[0]+'</small>'+(n[2]?'<small'+(n[0]==='Torah readings'?' style="font-size:10px"':'')+'><i>'+n[2]+'</i></small>':'')+'<u></u></div>').join('');say('SECRET MOVESET UNLOCKED!',2);speak('Secret moveset unlocked')}else{hurt(f,10);f.push.set(rnd(-1,1),0,rnd(-1,1)).setLength(14);say('Starfruit zaps!',1)}}
 function ai(f){const es=foesOf(f);const e=es[0];if(!e)return V();const d=P(e).clone().sub(P(f)).setY(0),l=d.length();d.normalize();
 if(canEvade(f)&&Math.random()<.05)dash(f,d.clone().negate());
 if(now>(f.think||0)){f.think=now+rnd(.4,.9);f.side=rnd(-1,1);f.guardT=shots.some(s=>s.f===e)||l<2.5?(Math.random()<.35?now+.7:0):0;
@@ -734,7 +734,7 @@ requestAnimationFrame(loop);
 </script><script>
 /* ===== Challenges + Soldier Axel ===== */
 (()=>{
-const CHALLENGES=[{name:'The Battle of Rabbi Axelberg',picks:['soldier','Rabbi Axelberg']}]; // add more here
+const CHALLENGES=[{name:'The Battle of Rabbi Rabbi Axelberg',picks:['soldier','Rabbi Rabbi Axelberg']}]; // add more here
 const css=document.createElement('style');css.textContent=`#chbtn{position:absolute!important;top:10px;right:10px;margin:0!important;z-index:5!important;font-size:16px;padding:8px 14px;background:#ffe14a}
 #chpan{position:absolute!important;top:62px;right:10px;z-index:5!important;background:#000d;border:3px solid #000;border-radius:10px;padding:12px}
 #vbar{position:absolute;left:36%;top:38%;width:16px;height:170px;border:2px solid #fff;background:#0008;display:none;flex-direction:column-reverse;pointer-events:none}
@@ -745,7 +745,7 @@ const el=(tag,id,par=document.body)=>{const e=document.createElement(tag);e.id=i
 const btn=el('button','chbtn',$('menu')),pan=el('div','chpan',$('menu')),vbar=el('div','vbar'),ring=el('div','ring'),ally=el('div','ally');ally.innerHTML='<div style="height:22px;border:3px solid #000;background:#400"><i style="display:block;height:100%;background:#3d6"></i></div><div></div>';
 btn.textContent='Challenges';pan.hidden=true;btn.onclick=()=>pan.hidden=!pan.hidden;vbar.innerHTML='<i></i><span></span>';
 for(const c of CHALLENGES){const d=document.createElement('div'),lab=document.createElement('label'),box=document.createElement('input'),row=document.createElement('div');d.textContent=c.name;box.type='checkbox';lab.append(box,' Inverted');pan.append(d,lab,row);
-const fill=()=>{row.textContent='';for(const[p,n]of box.checked?[[0,'Regular Axel (grapes)'],[1,'Evil Axel (mangoes)']]:[['soldier','Soldier Axel'],['Rabbi Axelberg','Rabbi Axelberg']]){const q=document.createElement('button');q.textContent='Play as '+n;q.onclick=()=>{pan.hidden=true;challenge(p)};row.append(q)}};box.onchange=fill;fill()}
+const fill=()=>{row.textContent='';for(const[p,n]of box.checked?[[0,'Regular Axel (grapes)'],[1,'Evil Axel (mangoes)']]:[['soldier','Soldier Axel'],['Rabbi Rabbi Axelberg','Rabbi Rabbi Axelberg']]){const q=document.createElement('button');q.textContent='Play as '+n;q.onclick=()=>{pan.hidden=true;challenge(p)};row.append(q)}};box.onchange=fill;fill()}
 
 let projs=[],wrecks=[],trigger=0,on=false;
 const drop2=m=>scene.remove(m);
@@ -765,8 +765,8 @@ function challenge(pick){const h=$('hard').checked;$('hard').checked=false;start
 F.forEach(f=>scene.remove(f.g));on=true;if(typeof pick==='number')return inverted(pick);const s=pick==='soldier';secret={allies:[],protect:null,active:!s};
 const me=(s?makeSoldier:makeBerg)(0,32,0),pal=(s?makeBerg:makeSoldier)(5,32,0),a=make(0,-4,-32,1),b=make(1,4,-32,1);
 a.hp=a.maxhp=b.hp=b.maxhp=250;F=[me,a,b,pal];roster=[me,a,b];me.g.rotation.y=pal.g.rotation.y=Math.PI;
-$('h2wrap').style.display='block';['You: '+(s?'Soldier Axel':'Rabbi Axelberg'),'CPU: Regular Axel','CPU: Evil Axel'].forEach((t,i)=>$('n'+i).textContent=t);
-$('dn').textContent=s?'Soldier Axel':'Rabbi Axelberg';cards(s?NAMESS:SECRET.map(n=>[n[0],n[2]]));say('THE BATTLE OF Rabbi Axelberg',2)}
+$('h2wrap').style.display='block';['You: '+(s?'Soldier Axel':'Rabbi Rabbi Axelberg'),'CPU: Regular Axel','CPU: Evil Axel'].forEach((t,i)=>$('n'+i).textContent=t);
+$('dn').textContent=s?'Soldier Axel':'Rabbi Rabbi Axelberg';cards(s?NAMESS:SECRET.map(n=>[n[0],n[2]]));say('THE BATTLE OF Rabbi Rabbi Axelberg',2)}
 
 /* Soldier Axel never clashes himself: his ally does, and he stands with them and helps */
 const _startClash=startClash;startClash=function(a,b){_startClash(a,b);const me=F[0],c=clash;if(!c||!me.soldier)return;const pal=c.f.find(x=>x!==me&&x.team===me.team);if(!pal)return;
@@ -798,8 +798,8 @@ const p=F.find(x=>x!==f&&!x.dead&&x.team===f.team);if(!p)return;if(p.hp>=p.maxhp
 
 function inverted(t){secret={allies:[],protect:null,active:false};const me=make(t,0,32,0),pal=make(1-t,5,32,0),a=makeSoldier(-4,-32,1),b=makeBerg(4,-32,1);me.team=pal.team=0;me.healer=true;
 me.hp=me.maxhp=pal.hp=pal.maxhp=250;F=[me,a,b,pal];roster=[me,a,b];me.g.rotation.y=pal.g.rotation.y=Math.PI;const nm=['Regular Axel','Evil Axel'];
-$('h2wrap').style.display='block';['You: '+nm[t],'CPU: Soldier Axel','CPU: Rabbi Axelberg'].forEach((x,i)=>$('n'+i).textContent=x);$('dn').textContent=t?'Malevolent Mango':'Unlimited Grapes';
-cards([...(t?NM:NAMES).map(n=>[n[0],n[2]]),['Heal']]);say('THE BATTLE OF Rabbi Axelberg: INVERTED',2)}
+$('h2wrap').style.display='block';['You: '+nm[t],'CPU: Soldier Axel','CPU: Rabbi Rabbi Axelberg'].forEach((x,i)=>$('n'+i).textContent=x);$('dn').textContent=t?'Malevolent Mango':'Unlimited Grapes';
+cards([...(t?NM:NAMES).map(n=>[n[0],n[2]]),['Heal']]);say('THE BATTLE OF Rabbi Rabbi Axelberg: INVERTED',2)}
 
 /* projectiles and smoke */
 const smoke=p=>{for(let i=0;i<9;i++)puff(p.clone().add(V(rnd(-2,2),rnd(.3,2.5),rnd(-2,2))),rnd(2.5,4.5),0x2a2628,rnd(4,7))};
@@ -897,7 +897,7 @@ addEventListener('mousedown',e=>{if(e.button===0&&!OPT.mobile)trigger=Infinity})
 vbar.style.display=show&&(!t||t.mg)?'flex':'none';ring.style.display=t&&!t.mg&&t.load>.02?'block':'none';
 if(t){const hot=t.hot?'#ff3020':'#ffb52e';vbar.firstChild.style.cssText=`height:${t.heat}%;background:${hot}`;vbar.lastChild.textContent='Heat '+Math.round(t.heat)+'%';ring.style.background=`conic-gradient(#fff ${t.load*360}deg,#0000 0)`;$('dn').textContent='M1 Abrams: '+Math.ceil(t.hp)+' HP'}
 else if(show){vbar.firstChild.style.cssText=`height:${f.a10*20}%`;vbar.lastChild.textContent='A-10 '+f.a10+'/5';$('dn').textContent='Soldier Axel'}
-const p=on&&!over&&F.find(x=>x!==f&&x.team===0&&!x.small);ally.style.display=p?'block':'none';if(p){ally.lastChild.textContent='Ally: '+(p.soldier?'Soldier Axel':p.secret?'Rabbi Axelberg':p.type?'Evil Axel':'Regular Axel')+' '+Math.ceil(p.hp)+'/'+p.maxhp;ally.firstChild.firstChild.style.width=p.hp/p.maxhp*100+'%'}})();
+const p=on&&!over&&F.find(x=>x!==f&&x.team===0&&!x.small);ally.style.display=p?'block':'none';if(p){ally.lastChild.textContent='Ally: '+(p.soldier?'Soldier Axel':p.secret?'Rabbi Rabbi Axelberg':p.type?'Evil Axel':'Regular Axel')+' '+Math.ceil(p.hp)+'/'+p.maxhp;ally.firstChild.firstChild.style.width=p.hp/p.maxhp*100+'%'}})();
 })();
 </script>
 </body></html>

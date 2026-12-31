@@ -571,8 +571,8 @@ addEventListener('keydown',e=>{if(over)return;const k=e.key.toLowerCase();if(k==
 if(clash){if(clash.begun&&!clash.tap&&now>=clash.go&&clash.keys<10&&k.length===1&&k.toUpperCase()===clash.k){let n;do n=letter();while(n===clash.k);clash.k=n;clashScore(0)}return}
 if((f.secret?'12345':'1234').split('').includes(k)){if(k==='1'&&!f.type&&!f.secret)charge=now+.5;else ability(f,+k-1)}if(k==='g')domain(f);if(k==='q')dash(f,moveDir());if(k===' ')jump(f)});
 addEventListener('keyup',e=>{const k=e.key.toLowerCase();keys[k]=0;if(k==='1'&&charge){charge=0;if(!over)ability(F[0],0)}});addEventListener('blur',()=>{charge=0;keys={};rmb=false});
-addEventListener('mousedown',e=>{if(over)return;if(OPT.mobile)return;if(e.button===2){rmb=true;lock()}if(e.button===0)punch(F[0])});
-addEventListener('mouseup',e=>{if(e.button===2){rmb=false;if(!shiftLock)unlock()}});
+addEventListener('mousedown',e=>{if(window.storeWars||over)return;if(OPT.mobile)return;if(e.button===2){rmb=true;lock()}if(e.button===0)punch(F[0])});
+addEventListener('mouseup',e=>{if(window.storeWars)return;if(e.button===2){rmb=false;if(!shiftLock)unlock()}});
 let shiftLock=false;
 function lock(){if(OPT.mobile)return;if(clash&&clash.begun)return;document.body.style.cursor='none';try{if(!document.pointerLockElement){const r=ren.domElement.requestPointerLock();if(r&&r.catch)r.catch(()=>{})}}catch(e){}}
 function unlock(){document.body.style.cursor='';if(document.pointerLockElement)document.exitPointerLock()}
@@ -589,7 +589,7 @@ roster=F.slice();$('n2').textContent='';roster.forEach((f,i)=>$('n'+i).textConte
 const names=t?NM:NAMES;$('cds').innerHTML=names.map((n,i)=>'<div class="s"><b>'+(i+1)+'</b><small'+(n[0]==='Torah readings'?' style="font-size:10px"':'')+'>'+n[0]+'</small>'+(n[2]?'<small'+(n[0]==='Torah readings'?' style="font-size:10px"':'')+'><i>'+n[2]+'</i></small>':'')+'<u></u></div>').join('');
 if(hardMode)spawnPickup()}
 function spawnPickup(){const corners=[[4-LX,4-LZ],[LX-4,4-LZ],[4-LX,LZ-4],[LX-4,LZ-4]];const c=corners[Math.random()*4|0];const g=new T.Group();const k=kippah(1.5);g.add(k);const n=starKeychain(1.1);n.position.set(2.2,1.6,0);g.add(n);g.position.set(c[0],gh(c[0],c[1])+1.6,c[1]);scene.add(g);pickup={mesh:g,x:c[0],z:c[1],taken:false}}
-function grabPickup(f){if(!pickup||pickup.taken)return;pickup.taken=true;scene.remove(pickup.mesh);if(f.team===0&&f===F[0]){secret.active=true;f.secret=true;f.maxhp=f.hp=273;powerUpOutfit(f);$('n0').textContent='You: Rabbi Rabbi Axelberg';$('cds').innerHTML=SECRET.map((n,i)=>'<div class="s"><b>'+(i+1)+'</b><small'+(n[0]==='Torah readings'?' style="font-size:10px"':'')+'>'+n[0]+'</small>'+(n[2]?'<small'+(n[0]==='Torah readings'?' style="font-size:10px"':'')+'><i>'+n[2]+'</i></small>':'')+'<u></u></div>').join('');say('SECRET MOVESET UNLOCKED!',2);speak('Secret moveset unlocked')}else{hurt(f,10);f.push.set(rnd(-1,1),0,rnd(-1,1)).setLength(14);say('Starfruit zaps!',1)}}
+function grabPickup(f){if(!pickup||pickup.taken)return;pickup.taken=true;scene.remove(pickup.mesh);if(f.team===0&&f===F[0]){secret.active=true;f.secret=true;f.maxhp=f.hp=273;powerUpOutfit(f);$('n0').textContent='You: Rabbi Axelberg';$('cds').innerHTML=SECRET.map((n,i)=>'<div class="s"><b>'+(i+1)+'</b><small'+(n[0]==='Torah readings'?' style="font-size:10px"':'')+'>'+n[0]+'</small>'+(n[2]?'<small'+(n[0]==='Torah readings'?' style="font-size:10px"':'')+'><i>'+n[2]+'</i></small>':'')+'<u></u></div>').join('');say('SECRET MOVESET UNLOCKED!',2);speak('Secret moveset unlocked')}else{hurt(f,10);f.push.set(rnd(-1,1),0,rnd(-1,1)).setLength(14);say('Starfruit zaps!',1)}}
 function ai(f){const es=foesOf(f);const e=es[0];if(!e)return V();const d=P(e).clone().sub(P(f)).setY(0),l=d.length();d.normalize();
 if(canEvade(f)&&Math.random()<.05)dash(f,d.clone().negate());
 if(now>(f.think||0)){f.think=now+rnd(.4,.9);f.side=rnd(-1,1);f.guardT=shots.some(s=>s.f===e)||l<2.5?(Math.random()<.35?now+.7:0):0;
@@ -684,6 +684,7 @@ shoot(dom.owner,starShot(.35),from,{to:mid(e).add(i?V(rnd(-3,3),rnd(-1,2),rnd(-3
 if(now>=dom.end)endDomain()}}
 let last=performance.now();
 function loop(t){requestAnimationFrame(loop);const dt=Math.min(.05,(t-last)/1000);last=t;
+if(window.storeWars){return}
 if(!over&&!domainCine){now+=dt;step(dt)}else if(domainCine){now+=dt;step(dt)}
 if(!cine)pose(dt);if(city.visible)physics(dt);
 if(cine){ending(dt);ren.render(scene,cam);return}
@@ -734,7 +735,7 @@ requestAnimationFrame(loop);
 </script><script>
 /* ===== Challenges + Soldier Axel ===== */
 (()=>{
-const CHALLENGES=[{name:'The Battle of Rabbi Rabbi Axelberg',picks:['soldier','Rabbi Rabbi Axelberg']}]; // add more here
+const CHALLENGES=[{name:'The Battle of Rabbi Axelberg',picks:['soldier','Rabbi Axelberg']}]; // add more here
 const css=document.createElement('style');css.textContent=`#chbtn{position:absolute!important;top:10px;right:10px;margin:0!important;z-index:5!important;font-size:16px;padding:8px 14px;background:#ffe14a}
 #chpan{position:absolute!important;top:62px;right:10px;z-index:5!important;background:#000d;border:3px solid #000;border-radius:10px;padding:12px}
 #vbar{position:absolute;left:36%;top:38%;width:16px;height:170px;border:2px solid #fff;background:#0008;display:none;flex-direction:column-reverse;pointer-events:none}
@@ -745,7 +746,7 @@ const el=(tag,id,par=document.body)=>{const e=document.createElement(tag);e.id=i
 const btn=el('button','chbtn',$('menu')),pan=el('div','chpan',$('menu')),vbar=el('div','vbar'),ring=el('div','ring'),ally=el('div','ally');ally.innerHTML='<div style="height:22px;border:3px solid #000;background:#400"><i style="display:block;height:100%;background:#3d6"></i></div><div></div>';
 btn.textContent='Challenges';pan.hidden=true;btn.onclick=()=>pan.hidden=!pan.hidden;vbar.innerHTML='<i></i><span></span>';
 for(const c of CHALLENGES){const d=document.createElement('div'),lab=document.createElement('label'),box=document.createElement('input'),row=document.createElement('div');d.textContent=c.name;box.type='checkbox';lab.append(box,' Inverted');pan.append(d,lab,row);
-const fill=()=>{row.textContent='';for(const[p,n]of box.checked?[[0,'Regular Axel (grapes)'],[1,'Evil Axel (mangoes)']]:[['soldier','Soldier Axel'],['Rabbi Rabbi Axelberg','Rabbi Rabbi Axelberg']]){const q=document.createElement('button');q.textContent='Play as '+n;q.onclick=()=>{pan.hidden=true;challenge(p)};row.append(q)}};box.onchange=fill;fill()}
+const fill=()=>{row.textContent='';for(const[p,n]of box.checked?[[0,'Regular Axel (grapes)'],[1,'Evil Axel (mangoes)']]:[['soldier','Soldier Axel'],['Rabbi Axelberg','Rabbi Axelberg']]){const q=document.createElement('button');q.textContent='Play as '+n;q.onclick=()=>{pan.hidden=true;challenge(p)};row.append(q)}};box.onchange=fill;fill()}
 
 let projs=[],wrecks=[],trigger=0,on=false;
 const drop2=m=>scene.remove(m);
@@ -756,6 +757,7 @@ function dress(f){const swap={[0xa5602d]:0x4a5423,[0x3c5a96]:0x6b7234,[0xf0e6d0]
 f.body.traverse(o=>{if(o.isMesh){const c=swap[o.material.color.getHex()];if(c===undefined)return;if(o.isSkinnedMesh){o.material=o.material.clone();o.material.skinning=true;o.material.color.setHex(c)}else o.material=mat(c)}});
 f.body.remove(f.mouth);M(BOX,0x1c2a5e,f.body,.82,.2,.78,0,3.08,0);M(BOX,0x1c2a5e,f.body,.7,.06,.3,0,2.98,.42);M(BOX,0xe0b830,f.body,.12,.12,.04,0,3.08,.4);
 for(const x of[-.25,0,.25])M(BOX,0x333c18,f.body,.2,.26,.1,x,1.3,.27);M(BOX,0xffffff,f.body,.24,.15,.02,-.2,1.82,.27);M(BOX,0x1646a8,f.body,.24,.03,.03,-.2,1.87,.275);M(BOX,0x1646a8,f.body,.24,.03,.03,-.2,1.77,.275)}
+window.dressSoldier=dress;
 const makeSoldier=(x,z,team)=>{const f=make(0,x,z,team);f.soldier=true;f.hp=f.maxhp=250;f.a10=0;f.a10t=0;dress(f);return f};
 const makeBerg=(x,z,team)=>{const f=make(0,x,z,team);f.secret=true;f.hp=f.maxhp=250;powerUpOutfit(f);return f};
 const NAMESS=[['Missile call'],['Drone swarm','air'],['Airstrike'],['Artillery']],TANK=[['Switch gun'],['Radar'],['Eject']];
@@ -765,8 +767,8 @@ function challenge(pick){const h=$('hard').checked;$('hard').checked=false;start
 F.forEach(f=>scene.remove(f.g));on=true;if(typeof pick==='number')return inverted(pick);const s=pick==='soldier';secret={allies:[],protect:null,active:!s};
 const me=(s?makeSoldier:makeBerg)(0,32,0),pal=(s?makeBerg:makeSoldier)(5,32,0),a=make(0,-4,-32,1),b=make(1,4,-32,1);
 a.hp=a.maxhp=b.hp=b.maxhp=250;F=[me,a,b,pal];roster=[me,a,b];me.g.rotation.y=pal.g.rotation.y=Math.PI;
-$('h2wrap').style.display='block';['You: '+(s?'Soldier Axel':'Rabbi Rabbi Axelberg'),'CPU: Regular Axel','CPU: Evil Axel'].forEach((t,i)=>$('n'+i).textContent=t);
-$('dn').textContent=s?'Soldier Axel':'Rabbi Rabbi Axelberg';cards(s?NAMESS:SECRET.map(n=>[n[0],n[2]]));say('THE BATTLE OF Rabbi Rabbi Axelberg',2)}
+$('h2wrap').style.display='block';['You: '+(s?'Soldier Axel':'Rabbi Axelberg'),'CPU: Regular Axel','CPU: Evil Axel'].forEach((t,i)=>$('n'+i).textContent=t);
+$('dn').textContent=s?'Soldier Axel':'Rabbi Axelberg';cards(s?NAMESS:SECRET.map(n=>[n[0],n[2]]));say('THE BATTLE OF Rabbi Axelberg',2)}
 
 /* Soldier Axel never clashes himself: his ally does, and he stands with them and helps */
 const _startClash=startClash;startClash=function(a,b){_startClash(a,b);const me=F[0],c=clash;if(!c||!me.soldier)return;const pal=c.f.find(x=>x!==me&&x.team===me.team);if(!pal)return;
@@ -798,8 +800,8 @@ const p=F.find(x=>x!==f&&!x.dead&&x.team===f.team);if(!p)return;if(p.hp>=p.maxhp
 
 function inverted(t){secret={allies:[],protect:null,active:false};const me=make(t,0,32,0),pal=make(1-t,5,32,0),a=makeSoldier(-4,-32,1),b=makeBerg(4,-32,1);me.team=pal.team=0;me.healer=true;
 me.hp=me.maxhp=pal.hp=pal.maxhp=250;F=[me,a,b,pal];roster=[me,a,b];me.g.rotation.y=pal.g.rotation.y=Math.PI;const nm=['Regular Axel','Evil Axel'];
-$('h2wrap').style.display='block';['You: '+nm[t],'CPU: Soldier Axel','CPU: Rabbi Rabbi Axelberg'].forEach((x,i)=>$('n'+i).textContent=x);$('dn').textContent=t?'Malevolent Mango':'Unlimited Grapes';
-cards([...(t?NM:NAMES).map(n=>[n[0],n[2]]),['Heal']]);say('THE BATTLE OF Rabbi Rabbi Axelberg: INVERTED',2)}
+$('h2wrap').style.display='block';['You: '+nm[t],'CPU: Soldier Axel','CPU: Rabbi Axelberg'].forEach((x,i)=>$('n'+i).textContent=x);$('dn').textContent=t?'Malevolent Mango':'Unlimited Grapes';
+cards([...(t?NM:NAMES).map(n=>[n[0],n[2]]),['Heal']]);say('THE BATTLE OF Rabbi Axelberg: INVERTED',2)}
 
 /* projectiles and smoke */
 const smoke=p=>{for(let i=0;i<9;i++)puff(p.clone().add(V(rnd(-2,2),rnd(.3,2.5),rnd(-2,2))),rnd(2.5,4.5),0x2a2628,rnd(4,7))};
@@ -897,7 +899,306 @@ addEventListener('mousedown',e=>{if(e.button===0&&!OPT.mobile)trigger=Infinity})
 vbar.style.display=show&&(!t||t.mg)?'flex':'none';ring.style.display=t&&!t.mg&&t.load>.02?'block':'none';
 if(t){const hot=t.hot?'#ff3020':'#ffb52e';vbar.firstChild.style.cssText=`height:${t.heat}%;background:${hot}`;vbar.lastChild.textContent='Heat '+Math.round(t.heat)+'%';ring.style.background=`conic-gradient(#fff ${t.load*360}deg,#0000 0)`;$('dn').textContent='M1 Abrams: '+Math.ceil(t.hp)+' HP'}
 else if(show){vbar.firstChild.style.cssText=`height:${f.a10*20}%`;vbar.lastChild.textContent='A-10 '+f.a10+'/5';$('dn').textContent='Soldier Axel'}
-const p=on&&!over&&F.find(x=>x!==f&&x.team===0&&!x.small);ally.style.display=p?'block':'none';if(p){ally.lastChild.textContent='Ally: '+(p.soldier?'Soldier Axel':p.secret?'Rabbi Rabbi Axelberg':p.type?'Evil Axel':'Regular Axel')+' '+Math.ceil(p.hp)+'/'+p.maxhp;ally.firstChild.firstChild.style.width=p.hp/p.maxhp*100+'%'}})();
+const p=on&&!over&&F.find(x=>x!==f&&x.team===0&&!x.small);ally.style.display=p?'block':'none';if(p){ally.lastChild.textContent='Ally: '+(p.soldier?'Soldier Axel':p.secret?'Rabbi Axelberg':p.type?'Evil Axel':'Regular Axel')+' '+Math.ceil(p.hp)+'/'+p.maxhp;ally.firstChild.firstChild.style.width=p.hp/p.maxhp*100+'%'}})();
+})();
+</script>
+<script>
+/* Easy mode checkbox, under Hard mode */
+(()=>{const hard=$('hard'),row=$('hardwrap'),lab=row.cloneNode(false);lab.id='easywrap';
+lab.innerHTML='<input type="checkbox" id="easy"><label for="easy">Easy Mode (25% easier)</label>';
+document.head.insertAdjacentHTML('beforeend','<style>#easywrap{position:absolute;top:66px;left:50%;transform:translateX(-50%);z-index:4;background:#000a;border:3px solid #000;border-radius:10px;padding:8px 14px;font-size:18px;display:flex;align-items:center;gap:8px;white-space:nowrap;color:#fff}#easywrap input{width:22px;height:22px}</style>');row.after(lab);
+const easy=$('easy');easy.onchange=()=>{if(easy.checked)hard.checked=false};hard.addEventListener('change',()=>{if(hard.checked)easy.checked=false})})();
+/* easier CPU: enemy AI has 25% less health and deals 25% less damage (not you or your AI ally) */
+(()=>{const cpu=f=>$('easy').checked&&F[0]&&f!==F[0]&&f.team!==F[0].team;
+const _hurt=hurt;hurt=function(f,n,by){const src=by&&(by.owner||by);if(n>0&&src&&cpu(src))n*=.75;_hurt(f,n,by)};
+const _step=step;step=function(dt){for(const f of F)if(cpu(f)&&f.maxhp!==f.easy){f.easy=f.maxhp=Math.round(f.maxhp*.75);f.hp=Math.round(f.hp*.75)}_step(dt)};})();
+</script>
+<script>
+/* ===== Challenge: Axel Pearl Store ===== */
+(()=>{
+const T=THREE,V=(x,y,z)=>new T.Vector3(x,y,z),R=(a,b)=>a+Math.random()*(b-a),$$=id=>document.getElementById(id);
+const touch='ontouchstart'in window;
+let ren,scene,cam,root,on=false,solids,foes,lumps,splats,keys={},yaw,pitch,pos,hp,ammo,eat,food,kos,cool,msg,done,hits,last,raf,edge=0;
+const FOE_HP=7,ME_HP=15;
+// sounds, built on the main game's audio context
+function beep(a,b,dur,vol,type='sine',delay=0){if(!ac||muted)return;const o=ac.createOscillator(),g=ac.createGain(),t=ac.currentTime+delay;o.type=type;o.frequency.setValueAtTime(a,t);o.frequency.exponentialRampToValueAtTime(b,t+dur);g.gain.setValueAtTime(vol,t);g.gain.exponentialRampToValueAtTime(.001,t+dur);o.connect(g);g.connect(out);o.start(t);o.stop(t+dur)}
+function hiss(freq,dur,vol,delay=0){if(!ac||muted)return;const n=ac.createBufferSource(),f=ac.createBiquadFilter(),g=ac.createGain(),t=ac.currentTime+delay;n.buffer=nbuf;f.type='lowpass';f.frequency.setValueAtTime(freq,t);f.frequency.exponentialRampToValueAtTime(freq/5,t+dur);g.gain.setValueAtTime(vol,t);g.gain.exponentialRampToValueAtTime(.001,t+dur);n.connect(f);f.connect(g);g.connect(out);n.start(t);n.stop(t+dur)}
+const snd={
+throw(v=1){hiss(2500,.18,.35*v);beep(500,180,.15,.12*v,'triangle')},
+splat(){hiss(1200,.2,.35);beep(160,60,.12,.2)},
+hit(){hiss(1800,.3,.6);beep(220,50,.25,.4,'square');beep(880,1320,.12,.15,'triangle',.05)},
+hurt(){hiss(900,.55,.9);beep(130,35,.45,.6);beep(320,140,.3,.2,'sawtooth',.08)},
+munch(){for(let i=0;i<4;i++){hiss(3500,.09,.5,i*.4);hiss(2000,.08,.4,i*.4+.13)}},
+ready(){beep(660,660,.1,.2,'square');beep(990,990,.18,.2,'square',.1)},
+empty(){beep(140,110,.1,.2,'square')},
+win(){[523,659,784,1047].forEach((n,i)=>beep(n,n,i<3?.16:.5,.25,'square',i*.15))},
+lose(){[392,330,262,131].forEach((n,i)=>beep(n,n*.92,i<3?.3:.9,.3,'sawtooth',.25+i*.3))}};
+const mat=c=>new T.MeshLambertMaterial({color:c});
+function box(c,w,h,d,x,y,z,solid,par=scene){const m=new T.Mesh(new T.BoxGeometry(w,h,d),mat(c));m.position.set(x,y,z);par.add(m);if(solid)solids.push(new T.Box3().setFromObject(m));return m}
+const ball=(c,r,par,x=0,y=0,z=0)=>{const m=new T.Mesh(new T.SphereGeometry(r,10,8),mat(c));m.position.set(x,y,z);par.add(m);return m};
+function sign(text,bg,x,z,ry){const c=document.createElement('canvas');c.width=512;c.height=96;const g=c.getContext('2d');g.fillStyle=bg;g.fillRect(0,0,512,96);g.fillStyle='#fff';g.font='bold 54px sans-serif';g.textAlign='center';g.fillText(text,256,68);
+const m=new T.Mesh(new T.PlaneGeometry(10,1.8),new T.MeshBasicMaterial({map:new T.CanvasTexture(c)}));m.position.set(x,4.4,z);m.rotation.y=ry;scene.add(m);return m}
+function store(s,col,name){ // s: 1 = yours, -1 = theirs
+const f=8*s,b=16*s,mid=12*s;box(0xd9d2c0,16,.1,8,0,0,mid);box(col,16,5,.4,0,2.5,b,1);
+for(const x of[-8,8]){box(0xeee6d2,.4,5,8,x,2.5,mid,1);box(col,.5,5,.5,x,2.5,f,1)}
+for(const x of[-4.6,4.6]){box(0xeee6d2,6.4,1.2,.4,x,.6,f,1);box(col,.16,5,.2,x>0?1.4:-1.4,2.5,f,1)}
+box(col,16.6,.5,8.8,0,5.4,mid,1);sign(name,'#'+col.toString(16).padStart(6,'0'),0,f-s*.45,s>0?Math.PI:0);
+for(const x of[-5,0,5]){box(0x8a6a48,3,1.6,.8,x,.8,b-s*.8,1);for(let i=0;i<5;i++)box([0xe8412f,0xffc62e,0x2f9be8,0x49b84f,0xf08bc0][i],.4,.5,.4,x-1.1+i*.55,1.85,b-s*.8)}}
+function build(){solids=[];scene=new T.Scene();scene.background=new T.Color(0x9fd3f0);cam=new T.PerspectiveCamera(70,innerWidth/innerHeight,.1,200);cam.rotation.order='YXZ';
+scene.add(new T.HemisphereLight(0xffffff,0x776655,.95));const sun=new T.DirectionalLight(0xfff0d0,.5);sun.position.set(6,12,4);scene.add(sun);
+scene.background=new T.Color(0x968b7e);scene.fog=new T.Fog(0x968b7e,22,75);
+box(0x9c7a56,160,.2,160,0,-.15,0);box(0x82603f,160,.1,9,0,-.03,0);for(let i=0;i<120;i++)box(0x6e5236,R(.1,.4),.08,R(.1,.4),R(-30,30),.03,R(-4,4));
+const names=['PIZZA','LAUNDRY','BARBER','TACOS','PAWN SHOP','BAKERY','NOODLES','TIRES'],cols=[0x8c6d4f,0x5f7480,0x8a5a50,0x6f7a55,0x7d6a86,0xa08550];let n=0;
+const shop=(x,z,face)=>{const c=cols[n%cols.length],h=R(4,7);box(c,8,h,6,x,h/2,z);box(0x3a2c22,1.6,2.6,.1,x,1.3,z+face*3.05);
+for(const dx of[-2.6,2.6])box(0xc9d3d0,2,1.5,.1,x+dx,1.7,z+face*3.05);box(0x55463a,8.4,.25,1.2,x,3,z+face*3.4);
+const s=sign(names[n%names.length],'#4a3b30',x,z+face*3.1,face>0?0:Math.PI);s.position.y=3.7;s.scale.set(.6,.6,1);n++};
+for(const x of[-40,-30,-20,-13.5,13.5,20,30,40]){shop(x,-12,1);shop(x,12,-1)}for(const x of[-22,-11,0,11,22]){shop(x,-25,1);shop(x,26,-1)}
+store(1,0x1f7a4d,'QUIK STOP');store(-1,0xc0392b,'SNAK SHACK');rubbish()}
+// litter: just for looks, nothing bumps into it
+function rubbish(){const any=a=>a[Math.random()*a.length|0],put=(m,x,y,z)=>{m.position.set(x,y,z);m.rotation.y=R(0,6.3);scene.add(m);return m},
+block=(c,w,h,d)=>new T.Mesh(new T.BoxGeometry(w,h,d),mat(c)),can=(c,r,h)=>new T.Mesh(new T.CylinderGeometry(r,r,h,8),mat(c));
+const label=(bg,text,fg)=>{const c=document.createElement('canvas');c.width=256;c.height=64;const g=c.getContext('2d');g.fillStyle=bg;g.fillRect(0,0,256,64);g.fillStyle=fg;g.fillRect(0,6,256,5);g.fillRect(0,53,256,5);g.font='bold 30px sans-serif';g.textAlign='center';for(const x of[64,192])g.fillText(text,x,43);return new T.MeshLambertMaterial({map:new T.CanvasTexture(c)})};
+const sodas=[['#c0261b','FIZZ','#fff'],['#1d5fae','COLA','#fff'],['#2f9a4a','LIME','#ffe36b'],['#f08a1d','ORANGE','#fff']].map(a=>label(...a)),
+waters=label('#2f9be8','AQUA','#fff'),wraps=[['#e8412f','CHIPS','#ffe36b'],['#6b2d8f','CHOCO','#fff'],['#ffc62e','CRUNCH','#8a1f12'],['#1f9a8a','GUM','#fff']].map(a=>label(...a)),
+silver=mat(0xc9ced6),dark=mat(0x55585e),clear=new T.MeshLambertMaterial({color:0xbfe6f5,transparent:true,opacity:.55}),cap=mat(0x1d5fae);
+// a round piece lying along the x axis
+const tube=(g,m,r1,r2,len,x,seg=12)=>{const o=new T.Mesh(new T.CylinderGeometry(r1,r2,len,seg),m);o.rotation.z=-Math.PI/2;o.position.x=x;g.add(o);return o};
+const soda=()=>{const g=new T.Group();tube(g,any(sodas),.085,.085,.24,0);for(const e of[-1,1])tube(g,silver,e>0?.065:.085,e>0?.085:.065,.03,e*.135);tube(g,dark,.025,.025,.008,.154);if(Math.random()<.35)g.scale.x=.6;return g};
+const water=()=>{const g=new T.Group();tube(g,clear,.085,.085,.3,0);tube(g,waters,.087,.087,.11,-.01);tube(g,clear,.033,.085,.09,.195);tube(g,clear,.033,.033,.04,.26);tube(g,cap,.042,.042,.045,.3);tube(g,clear,.085,.065,.03,-.165);return g};
+const wrapper=()=>{const g=new T.Group(),geo=new T.PlaneGeometry(.38,.24,6,3),p=geo.attributes.position;for(let i=0;i<p.count;i++)p.setZ(i,R(0,.05));geo.computeVertexNormals();const m=any(wraps);m.side=T.DoubleSide;const o=new T.Mesh(geo,m);o.rotation.x=-Math.PI/2;g.add(o);
+for(const e of[-1,1]){const end=new T.Mesh(new T.BoxGeometry(.035,.012,.25),silver);end.position.set(e*.205,.025,0);g.add(end)}return g};
+for(let i=0;i<180;i++){const t=i%3,near=i<60,x=near?R(-9,9):R(-28,28),z=near?R(7,14.5)*(i%2?1:-1):R(-14,14);
+put(t===0?soda():t===1?water():wrapper(),x,t===2?.08:.14,z)}
+// piles of bin bags and boxes along the shops
+for(const x of[-26,-17,-9.5,9.5,16,25])for(const z of[-8,8]){for(let i=0;i<3;i++){const b=put(new T.Mesh(new T.SphereGeometry(R(.3,.5),8,6),mat(any([0x222426,0x33363a,0x2d4a35]))),x+R(-.7,.7),.3,z+R(-.6,.6));b.scale.y=.8}put(block(0xa8834f,.7,.5,.6),x+R(-1,1),.25,z+R(-.8,.8))}}
+function worker(){const{g,body,arms,mouth}=model(0),x=R(-6,6);
+while(mouth.children.length)mouth.remove(mouth.children[0]);
+for(const[px,py]of[[-.12,2.39],[0,2.41],[.12,2.39],[-.06,2.3],[.06,2.3],[0,2.21]])ball(0x4e2f18,.085,mouth,px,py,.46);
+g.scale.setScalar(.78);g.position.set(x,0,R(-13,-9.3));scene.add(g);const bowl=new T.Group(),spoon=new T.Group(),cyl=(c,top,bot,h,y)=>{const m=new T.Mesh(new T.CylinderGeometry(top,bot,h,18),mat(c));m.position.y=y;bowl.add(m);return m};
+cyl(0xf4f4f0,.3,.17,.2,0);cyl(0xb8322a,.31,.31,.035,.095);cyl(0xe0a030,.27,.27,.02,.11);// bowl, rim, soup
+for(const[x,y,z,r]of[[-.1,.12,0,.12],[-.14,.11,.09,.08],[-.13,.11,-.1,.08],[-.04,.13,.04,.08]])ball(0xfffdf2,r,bowl,x,y,z);// rice
+box(0xc9ced6,.035,.035,.34,0,0,-.08,false,spoon);ball(0xc9ced6,.065,spoon,0,0,.1);bowl.add(spoon);bowl.position.set(0,1.85,.78);bowl.visible=false;g.add(bowl);
+const held=new T.Group(),kind=pick();held.position.set(0,-.96,0);arms[1].add(held);setHeld(held,kind);
+return{g,body,arms,bowl,spoon,held,kind,wind:0,swing:0,ammo:6,eat:0,hp:FOE_HP,tx:x,next:R(1,1.6),duck:0}}
+let pvx=0,pvz=0;// your speed, so Axel can aim ahead of you
+const KINDS=[
+{n:'Classic',size:1,spd:1,g:1,dmg:1},
+{n:'Big',size:1.9,spd:.7,g:1.6,dmg:2},
+{n:'Small',size:.55,spd:1.4,g:.5,dmg:.5},
+{n:'Swirl',size:1,spd:1,g:1,dmg:1},
+{n:'Spiky',size:1,spd:1,g:1,dmg:1}];
+const pick=()=>Math.random()*KINDS.length|0;
+function lumpModel(k){const g=new T.Group(),n=KINDS[k].n;
+if(n==='Big')[[0,0,0,.2],[.14,.08,0,.13],[-.13,.07,.05,.14],[0,.17,-.05,.12],[.05,-.1,.11,.12],[-.08,-.08,-.12,.11],[.1,-.02,-.13,.1]].forEach(([x,y,z,r],i)=>ball(i%2?0x3f2614:0x5a361f,r,g,x,y,z));
+else if(n==='Small'){ball(0x7a4e2e,.2,g);ball(0x6b4226,.09,g,0,.17,0)}
+else if(n==='Swirl')[[.23,-.1],[.17,.02],[.11,.12],[.06,.2]].forEach(([r,y],i)=>ball(i%2?0x7a4e2e:0x5a361f,r,g,0,y,0).scale.y=.55);
+else if(n==='Spiky'){ball(0x4a2c17,.16,g);for(const d of[[1,0,0],[-1,0,0],[0,1,0],[0,-1,0],[0,0,1],[0,0,-1],[.6,.6,.5],[-.6,-.6,-.5]]){const v=V(d[0],d[1],d[2]).normalize(),c=new T.Mesh(new T.ConeGeometry(.07,.17,6),mat(0x6b4226));c.position.copy(v).multiplyScalar(.2);c.quaternion.setFromUnitVectors(V(0,1,0),v);g.add(c)}}
+else{ball(0x6b4226,.2,g);ball(0x5a361f,.15,g,.1,.1,0);ball(0x7a4e2e,.11,g,-.04,.2,.03)}
+g.scale.setScalar(KINDS[k].size);return g}
+function setHeld(holder,k){while(holder.children.length)holder.remove(holder.children[0]);holder.add(lumpModel(k))}
+function throwLump(from,vel,mine,kind){const g=lumpModel(kind);g.position.copy(from);scene.add(g);lumps.push({g,v:vel,mine,kind,t:0})}
+function splat(p,size=1){const g=new T.Group();for(let i=0;i<6;i++)ball(0x5a361f,R(.06,.18),g,R(-.3,.3),R(-.12,.12),R(-.1,.1));g.position.copy(p);g.scale.setScalar(size);scene.add(g);splats.push(g);if(splats.length>60)scene.remove(splats.shift())}
+function dropSplats(dt){for(const s of splats){const u=s.userData;if(u.down)continue;const p=s.position;let floor=0;for(const b of solids)if(p.x>=b.min.x&&p.x<=b.max.x&&p.z>=b.min.z&&p.z<=b.max.z&&b.max.y<=p.y+.1)floor=Math.max(floor,b.max.y);u.v=(u.v||0)-14*dt;p.y+=u.v*dt;if(p.y<=floor+.08){p.y=floor+.06;s.scale.y=.35;u.down=true}}}
+// the food seller: a man leading a horse that pulls his truck along the road
+let cart;
+function vendor(){const g=new T.Group(),man=new T.Group(),arm=new T.Group(),legs=[],part=(c,w,h,d,x,y,z,par=g)=>box(c,w,h,d,x,y,z,false,par);
+const leg=(c,w,h,x,y,z,par)=>{const l=new T.Group();l.position.set(x,y,z);par.add(l);part(c,w,h,w,0,-h/2,0,l);legs.push(l)};
+for(const x of[-.18,.18])leg(0x33405c,.24,.9,x,.9,0,man);
+part(0x2e8b8b,.7,.85,.4,0,1.33,0,man);part(0x8d5524,.44,.44,.42,0,1.98,0,man);part(0xd8b35a,.85,.08,.85,0,2.24,0,man);part(0xd8b35a,.46,.24,.46,0,2.38,0,man);
+for(const x of[-.11,.11])part(0x222222,.07,.07,.03,x,2.02,.22,man);
+part(0x2e8b8b,.18,.75,.2,-.45,1.35,0,man);arm.position.set(.45,1.68,0);man.add(arm);part(0x2e8b8b,.18,.75,.2,0,-.33,0,arm);part(0x8d5524,.17,.17,.19,0,-.79,0,arm);part(0x8d5524,.17,.17,.19,-.45,.89,0,man);man.position.x=3;g.add(man);
+// horse
+part(0x7a4a26,1.7,.75,.65,.7,1.25,0);part(0x7a4a26,.4,.85,.4,1.55,1.75,0).rotation.z=-.5;part(0x7a4a26,.75,.38,.36,1.95,2.1,0);
+for(const z of[-.12,.12])part(0x5a361c,.1,.22,.08,1.7,2.37,z);part(0x2b1a10,.16,.7,.14,-.22,1.2,0).rotation.z=-.4;part(0x2b1a10,.14,.75,.12,1.4,1.9,0).rotation.z=-.5;
+for(const x of[.05,1.35])for(const z of[-.22,.22])leg(0x5a361c,.2,.9,x,.9,z,g);
+// truck
+part(0xf1e4c3,2.4,1.3,1.5,-1.9,1.3,0);part(0xc0392b,2.7,.2,1.8,-1.9,2.75,0);for(const x of[-3,-.8])for(const z of[-.68,.68])part(0x6b4424,.1,.8,.1,x,2.3,z);
+[0xe8412f,0xffc62e,0x49b84f,0xe8892f,0xf08bc0].forEach((c,i)=>part(c,.3,.3,.3,-2.7+i*.4,2.1,0));
+for(const x of[-2.7,-1.1])for(const z of[-.85,.85]){const w=new T.Mesh(new T.CylinderGeometry(.5,.5,.14,16),mat(0x3a2a1c));w.position.set(x,.5,z);w.rotation.x=Math.PI/2;g.add(w)}
+for(const z of[-.4,.4])part(0x6b4424,1.3,.08,.08,0,1.05,z);
+for(const side of[1,-1]){const t=sign('TASTY FOOD','#b8321f',0,0,0);g.add(t);t.position.set(-1.9,1.35,side*.77);t.rotation.y=side>0?0:Math.PI;t.scale.set(.22,.5,1)}
+g.position.x=-24;scene.add(g);return{g,man,arm,legs,dir:1,wait:2,mad:0,thrown:false,walk:0}}
+function stepVendor(dt){const c=cart,g=c.g,m=c.man;g.visible=c.wait<=0;if(c.wait>0){c.wait-=dt;return}
+if(c.mad>0){c.mad-=dt;const e=foes[0],t_=c.who==='axel'?e.g.position:pos;m.lookAt(t_.x,0,t_.z);c.arm.rotation.x=c.mad<1&&c.mad>.4?-2.6:0;for(const l of c.legs)l.rotation.x=0;
+if(!c.thrown&&c.mad<=.6){c.thrown=true;if(!done){const axel=c.who==='axel',from=m.getWorldPosition(V(0,0,0)).add(V(0,2.3,0)),to=axel?e.g.position.clone().add(V(0,1.7,0)):cam.position.clone(),k=pick(),t=from.distanceTo(to)/(30*KINDS[k].spd);
+if(axel)to.x=Math.max(-6.5,Math.min(6.5,to.x+Math.sign(e.tx-to.x)*foeSpeed(e)*t));const v=to.sub(from).divideScalar(t);v.y+=7*KINDS[k].g*t;throwLump(from,v,axel,k);lumps[lumps.length-1].seller=true;snd.throw(.7)}}return}
+m.rotation.set(0,Math.PI/2,0);c.arm.rotation.x=0;c.walk+=dt*6;c.legs.forEach((l,i)=>l.rotation[i<2?'x':'z']=Math.sin(c.walk+(i%2)*Math.PI)*.45);
+g.position.x+=c.dir*2.6*dt;if(g.position.x*c.dir>24){c.dir=-c.dir;g.rotation.y=c.dir>0?0:Math.PI;c.wait=3}}
+// does your lump hit the man, his horse or his truck?
+function hitVendor(p,who){const c=cart;if(c.wait>0)return false;const x=(p.x-c.g.position.x)*c.dir,z=Math.abs(p.z);
+if(!((Math.abs(x-3)<.75&&z<.8&&p.y<2.8)||(x>-.2&&x<2.3&&z<.55&&p.y<2.4)||(x>-3.2&&x<-.6&&z<.95&&p.y<2.9)))return false;
+if(c.mad<=0){c.mad=1.4;c.thrown=false;c.who=who;say('Seller: HEY! Watch it!');beep(220,330,.25,.3,'sawtooth')}return true}
+function stick(){const box=$$('sbstick'),d=document.createElement('div'),w=R(14,26);d.style.cssText=`position:absolute;left:${R(0,80)}%;top:${R(5,70)}%;width:${w}vmin;height:${w*R(.7,1)}vmin;background:radial-gradient(circle at 35% 35%,#8a5a36,#4a2c17);border-radius:${R(35,65)}% ${R(35,65)}% ${R(35,65)}% ${R(35,65)}%;box-shadow:0 6px 10px #0008`;box.append(d);if(box.children.length>10)box.firstChild.remove()}
+const say=(t,s=1.5)=>{$$('sbmsg').textContent=t;msg=s};
+function fire(){if(done||eat||cool>0)return;if(!ammo){say('Out of lumps! Eat something (R)');snd.empty();return}ammo--;cool=.35;swingT=.3;snd.throw();const k=nextKind,K=KINDS[k],d=cam.getWorldDirection(V(0,0,0));throwLump(cam.position.clone().addScaledVector(d,.6),d.multiplyScalar(48*K.spd).add(V(0,1.2*K.g,0)),true,k);nextKind=pick();setHeld(held,nextKind)}
+let catchT=0,catchCd=0;
+function grab(){if(done||catchT>0||catchCd>0)return;catchT=.5;hiss(3000,.12,.25)}
+// send a caught lump back at whoever threw it, aiming ahead of Axel if he is moving
+function throwBack([seller,k]){const K=KINDS[k];swingT=.3;const from=cam.position.clone().add(cam.getWorldDirection(V(0,0,0)).multiplyScalar(.7)),e=foes[0];
+const to=seller?cart.man.getWorldPosition(V(0,0,0)):e.g.position.clone(),t=from.distanceTo(to)/(48*K.spd);
+if(seller)to.y=1.5;else{to.x=Math.max(-6.5,Math.min(6.5,to.x+Math.sign(e.tx-to.x)*foeSpeed(e)*t));to.y=1.7}
+const v=to.sub(from).divideScalar(t);v.y+=7*K.g*t;throwLump(from,v,true,k);snd.throw()}
+const foeSpeed=e=>(e.eat>0?2.5:5)*(e.hp<FOE_HP/2?.95:.65);
+let hand,held,me,reach=0,swingT=0,nextKind=0;
+function makeHand(){const g=new T.Group();box(0xa5602d,.15,.15,.5,0,0,-.27,false,g);ball(0x8d5524,.095,g,0,0,-.56);
+held=new T.Group();held.position.set(0,.14,-.58);held.scale.setScalar(.55);g.add(held);return g}
+function makeBody(){const m=model(0);m.body.remove(m.mouth);m.body.children.forEach(o=>{if(o.position.y>1.9)o.visible=false});m.g.scale.setScalar(.78);scene.add(m.g);return m}
+function poseMe(dt){swingT=Math.max(0,swingT-dt);reach=Math.max(0,Math.min(1,reach+(catchT>0&&!done?dt:-dt)*9));
+let lift=.1,push=0;if(swingT>0){const k=1-swingT/.3;lift=k<.6?.9-1.15*k/.6:-.25+.35*(k-.6)/.4;push=Math.sin(Math.PI*k)*.2}
+lift+=(.5-lift)*reach;if(eat)lift=-.5;
+hand.rotation.set(lift,.12+.1*reach,0);hand.position.set((.34-.14*reach)*Math.min(1,cam.aspect),-.42,-.12-push-.08*reach);
+held.visible=!eat&&ammo>0&&reach===0&&(swingT===0||swingT<.08);
+me.g.position.set(pos.x+Math.sin(yaw)*.05,cam.position.y-2,pos.z+Math.cos(yaw)*.05);me.g.rotation.y=yaw+Math.PI;
+const walk=!done&&(keys.w||keys.s||keys.a||keys.d);me.legs.forEach((l,i)=>l.a.rotation.x=walk?Math.sin(performance.now()/90+i*Math.PI)*.6:0)}
+function munch(){if(done||eat||ammo===6)return;eat=1.6;food='🍛';snd.munch();say('Munch munch...',1.6)}
+function finish(t){done=true;say(t,1e9);$$('sbagain').hidden=false;document.exitPointerLock&&document.exitPointerLock()}
+function reset(){build();lumps=[];splats=[];keys={};yaw=0;pitch=0;pos=V(0,0,11);hand=makeHand();cam.add(hand);scene.add(cam);reach=0;swingT=0;me=makeBody();aim=false;dots=Array.from({length:24},()=>{const m=ball(0xffffff,.045,scene);m.material=new T.MeshBasicMaterial({color:0xffffff,transparent:true,opacity:.85});m.visible=false;return m});nextKind=pick();setHeld(held,nextKind);cart=vendor();hp=ME_HP;ammo=6;eat=0;cool=0;catchT=0;catchCd=0;done=false;foes=[worker()];$$('sbstick').innerHTML='';hits=0;$$('sbtint').style.opacity=0;$$('sbagain').hidden=true;say('Splat Axel!',3)}
+const bar=(v,max)=>'█'.repeat(Math.floor(v))+(v%1?'▌':'')+'░'.repeat(Math.floor(max-v));
+function step(dt){msg-=dt;if(msg<=0)$$('sbmsg').textContent='';cool-=dt;
+if(catchT>0){catchT-=dt;if(catchT<=0)catchCd=2}else catchCd=Math.max(0,catchCd-dt);
+if(!done){if(eat){eat=Math.max(0,eat-dt);if(!eat){ammo=6;say('Reloaded!',1);snd.ready()}}
+const f=(keys.w?1:0)-(keys.s?1:0),s=(keys.d?1:0)-(keys.a?1:0),sp=(eat?2.5:aim?2:5)*dt,nx=Math.max(-7.3,Math.min(7.3,pos.x+(-Math.sin(yaw)*f+Math.cos(yaw)*s)*sp)),nz=Math.max(8.6,Math.min(14.3,pos.z+(-Math.cos(yaw)*f-Math.sin(yaw)*s)*sp));
+pvx=(nx-pos.x)/(dt||1);pvz=(nz-pos.z)/(dt||1);pos.set(nx,0,nz)}
+const duck=keys.c;if(edge&&!document.pointerLockElement)yaw-=edge*2.5*dt;cam.position.set(pos.x,duck?.9:2,pos.z);cam.rotation.set(pitch,yaw,0);poseMe(dt);aiming(dt);
+for(const e of foes){const p=e.g.position;if(Math.abs(e.tx-p.x)<.2)e.tx=R(-6.5,6.5);p.x+=Math.sign(e.tx-p.x)*foeSpeed(e)*dt;e.duck-=dt;p.y=e.duck>0?-1:0;e.g.lookAt(pos.x,p.y,pos.z);e.swing=Math.max(0,e.swing-dt);e.next-=dt;
+if(e.eat>0&&!done){e.eat-=dt;if(e.eat<=0)e.ammo=6}
+e.bowl.visible=e.eat>0;e.arms[0].rotation.x=e.eat>0?-1.2:0;
+if(e.eat>0){const k=.5+.5*Math.sin(e.eat*12);e.spoon.position.set(.1*(1-k),.14+.32*k,-.28*k);e.arms[1].rotation.x=-1.2-.9*k}
+if(!done&&e.next<=0&&e.duck<=0&&e.eat<=0&&e.wind<=0&&e.swing<=0)e.wind=.3;
+if(e.wind>0&&!done){e.wind-=dt;if(e.wind<=0&&e.duck>0)e.wind=.05;else if(e.wind<=0){const k=e.kind,K=KINDS[k];e.swing=.25;e.next=R(.2,.7);
+const from=p.clone().add(V(0,2.2,.3)),to=cam.position.clone(),t=from.distanceTo(to)/(36*K.spd);to.add(V(pvx*t*.85+R(-.4,.4),R(-.5,.1),pvz*t*.85));const v=to.sub(from).divideScalar(t);v.y+=7*K.g*t;throwLump(from,v,false,k);snd.throw(.5);
+e.kind=pick();setHeld(e.held,e.kind);if(!--e.ammo){e.eat=1.6;say('Axel is reloading!',1.2)}}}
+let lean=0;if(e.eat<=0){if(e.wind>0){const k=Math.min(1,1-e.wind/.3);e.arms[1].rotation.x=-3.3*k;lean=-.2*k}else if(e.swing>0){const k=1-e.swing/.25;e.arms[1].rotation.x=-3.3+2.7*k;lean=.3*Math.sin(Math.PI*k)}else e.arms[1].rotation.x=0}
+e.body.rotation.x=lean;e.held.visible=e.eat<=0&&e.swing<=0}
+if(!done)hits=Math.max(0,hits-.01*dt);$$('sbtint').style.opacity=hp?hits:.95;
+stepVendor(dt);dropSplats(dt);const caught=[];
+lumps=lumps.filter(l=>{l.t+=dt;const K=KINDS[l.kind],wide=(K.size-1)*.2;for(let i=0;i<8;i++){l.v.y-=14*K.g*dt/8;const p=l.g.position;p.addScaledVector(l.v,dt/8);l.g.rotation.x+=.1;
+let hit=p.y<.1||solids.some(b=>b.containsPoint(p));
+if(!hit&&!l.seller&&hitVendor(p,l.mine?'you':'axel'))hit=true;
+if(l.mine){const e=foes.find(e=>Math.hypot(p.x-e.g.position.x,p.z-e.g.position.z)<1.15+wide&&p.y>e.g.position.y&&p.y<e.g.position.y+2.9);if(e){hit=true;l.me=1;if(!done){e.hp=Math.max(0,e.hp-K.dmg);say('Hit!',.6);snd.hit();e.duck=.35;if(e.hp<=0){scene.remove(e.g);finish('You win! Axel is splatted.'),snd.win()}}}}
+else if(!done&&Math.hypot(p.x-cam.position.x,p.z-cam.position.z)<.95+wide&&p.y<cam.position.y+.45&&p.y>cam.position.y-1.3){if(catchT>0){catchT=0;catchCd=2;scene.remove(l.g);say('Caught it!',.8);snd.ready();caught.push([!!l.seller,l.kind]);return false}hit=true;hp=Math.max(0,hp-K.dmg);hits=Math.min(.95,hits+.2);snd.hurt();l.me=1;stick();if(!hp)finish(l.seller?'You got lumped by the food seller!':'You got lumped! Axel wins.'),snd.lose()}
+if(hit||l.t>6){if(hit&&!l.me)snd.splat();splat(p,K.size);scene.remove(l.g);return false}}return true});
+caught.forEach(throwBack);
+$$('sbhud').textContent=`You ${bar(hp,ME_HP)}   Lumps ${'🟤'.repeat(ammo)||'none'}   Next: ${KINDS[nextKind].n}\nAxel ${bar(foes[0].hp,FOE_HP)}\nCatch (F): ${catchT>0?'HAND OUT':catchCd>0?catchCd.toFixed(1)+'s':'ready'}`;
+const fo=$$('sbfood');fo.textContent=eat?food:'';fo.style.transform=`translateY(${Math.sin(eat*18)*14}px)`}
+function loop(t){if(!on)return;raf=requestAnimationFrame(loop);const dt=Math.min(.05,(t-last)/1000||0);last=t;step(dt);ren.render(scene,cam)}
+function lock(){const c=ren.domElement;if(touch||document.pointerLockElement===c||!c.requestPointerLock)return;try{const p=c.requestPointerLock();p&&p.catch(()=>{})}catch(e){}}
+let aim=false,dots=[];
+addEventListener('mousedown',e=>{if(!on)return;if(e.button===2)aim=true;else if(e.button===0&&(e.buttons&2))fire()});
+addEventListener('mouseup',e=>{if(e.button===2)aim=false});addEventListener('blur',()=>aim=false);
+// zoom in and show the first part of the throw, never the landing spot
+function aiming(dt){const act=aim&&!done&&!eat&&ammo>0,fov=aim&&!done?52:70;if(Math.abs(cam.fov-fov)>.05){cam.fov+=(fov-cam.fov)*Math.min(1,dt*12);cam.updateProjectionMatrix()}
+for(const d of dots)d.visible=act;if(!act)return;const K=KINDS[nextKind],d=cam.getWorldDirection(V(0,0,0)),p=cam.position.clone().addScaledVector(d,.6),v=d.clone().multiplyScalar(48*K.spd).add(V(0,1.2*K.g,0)),path=[p.clone()];let far=0;
+for(let i=0;i<1500;i++){v.y-=14*K.g/480;p.addScaledVector(v,1/480);if(p.y<.1||solids.some(b=>b.containsPoint(p)))break;path.push(p.clone())}
+far=path.length*.8; // most of the drop, but not the landing
+const side=V(Math.cos(yaw),0,-Math.sin(yaw));
+dots.forEach((m,i)=>{const k=(i+1)/dots.length,j=Math.min(path.length-1,Math.round(far*(.04+.96*k)));m.position.copy(path[j]).addScaledVector(side,.3*(1-k)**3);m.position.y-=.3*(1-k)**3;m.scale.setScalar(1-.5*k)})}
+function open(){audio();if(!root){root=document.createElement('div');root.style.cssText='position:fixed;inset:0;z-index:50;touch-action:none;user-select:none;color:#fff;font:bold 18px sans-serif;text-shadow:0 2px 3px #000';
+root.innerHTML='<div id="sbtint" style="position:absolute;inset:0;background:#4a2c17;opacity:0;pointer-events:none;transition:opacity .3s"></div><div style="position:absolute;left:50%;top:50%;margin:-14px 0 0 -6px;pointer-events:none">+</div><div id="sbstick" style="position:absolute;inset:0;pointer-events:none"></div><div id="sbhud" style="position:absolute;left:12px;top:12px;white-space:pre-wrap"></div><div id="sbmsg" style="position:absolute;width:100%;top:22%;text-align:center;font-size:26px;pointer-events:none"></div><div id="sbfood" style="position:absolute;width:100%;bottom:12%;text-align:center;font-size:110px;pointer-events:none"></div><div style="position:absolute;width:100%;bottom:6px;text-align:center;font-size:13px;pointer-events:none">WASD move, mouse aim, click throw, R eat to reload, F catch, C duck, hold right click to aim, M mute, Esc exit</div><div id="sbbtns" style="position:absolute;right:10px;top:10px;display:flex;gap:6px"><button id="sbagain">Play again</button><button id="sbexit">Exit</button></div>';
+document.body.append(root);ren=new T.WebGLRenderer({antialias:true});ren.setSize(innerWidth,innerHeight);ren.domElement.style.cssText='position:absolute;inset:0;z-index:-1';root.prepend(ren.domElement);
+$$('sbagain').onclick=reset;if(!touch)$$('sbexit').style.display='none';
+document.addEventListener('pointerlockchange',()=>{if(on&&!done&&!document.pointerLockElement)setTimeout(()=>{if(on&&document.hasFocus())$$('sbexit').click()},50)});
+$$('sbexit').onclick=()=>{on=window.storeWars=false;cancelAnimationFrame(raf);root.style.display='none';document.exitPointerLock&&document.exitPointerLock()};
+let drag=null;const c=ren.domElement,look=(x,y)=>{yaw-=x*.004;pitch=Math.max(-1,Math.min(1,pitch-y*.004))};
+c.style.cursor='none';c.onpointerdown=e=>{drag=[e.clientX,e.clientY];if(e.pointerType==='mouse'){lock();if(e.button===0)fire()}};
+addEventListener('pointerup',()=>drag=null);addEventListener('pointermove',e=>{if(!on||done)return;if(e.pointerType==='mouse'){look(e.movementX,e.movementY);const q=e.clientX/innerWidth;edge=q<.08?-1:q>.92?1:0}else if(drag){look(e.clientX-drag[0],e.clientY-drag[1]);drag=[e.clientX,e.clientY]}});
+if(touch)[['▲','w',70,110],['▼','s',70,40],['◀','a',8,40],['▶','d',132,40],['Duck','c',8,180],['Throw',fire,-20,100],['Eat',munch,-20,180],['Catch',grab,-20,260]].forEach(([n,k,x,y])=>{const b=document.createElement('button');b.textContent=n;b.style.cssText=`padding:0;font-size:15px;position:absolute;width:60px;height:60px;bottom:${y}px;${x<0?'right:'+-x:'left:'+x}px;touch-action:none`;
+b.onpointerdown=()=>{if(typeof k==='function')k();else keys[k]=true};b.onpointerup=b.onpointercancel=b.onpointerleave=()=>{if(typeof k==='string')keys[k]=false};root.append(b)});
+for(const type of['keydown','keyup'])addEventListener(type,e=>{if(!on)return;e.stopImmediatePropagation();e.preventDefault();const k=e.key.toLowerCase(),d=type==='keydown';keys[k]=d;if(d&&!e.repeat){if(k==='r')munch();if(k==='f')grab();if(k==='m'){muted=!muted;say(muted?'Sound off':'Sound on',1)}if(k===' ')fire();if(k==='escape')$$('sbexit').click()}},true)}
+root.style.display='block';on=window.storeWars=true;reset();ren.setSize(innerWidth,innerHeight);last=performance.now();raf=requestAnimationFrame(loop)}
+addEventListener('resize',()=>{if(on){ren.setSize(innerWidth,innerHeight);cam.aspect=innerWidth/innerHeight;cam.updateProjectionMatrix()}});
+const pan=$$('chpan'),d=document.createElement('div'),b=document.createElement('button');d.textContent='Axel Pearl Store';b.textContent='Play Axel Pearl Store';b.onclick=()=>{pan.hidden=true;b.blur();open()};d.append(document.createElement('br'),b);pan.append(d);
+})();
+</script>
+<script>
+/* ===== Info guide (the i button) ===== */
+(()=>{
+const css=document.createElement('style');css.textContent=`#menu #infobtn{position:absolute;top:58px;left:10px;margin:0;z-index:5;font-size:22px;line-height:22px;padding:6px 12px;background:#9fdcff}
+#menu #setpanel{top:108px}
+#info{position:fixed;inset:0;z-index:20;background:#140b24f2;overflow:auto;padding:14px;font-weight:400;font-size:16px;line-height:1.45;user-select:text}
+#info[hidden]{display:none}#info .wrap{max-width:820px;margin:0 auto}
+#info .tabs{display:flex;flex-wrap:wrap;gap:6px;margin-bottom:12px}#info button{font-size:15px;padding:8px 12px;border-width:3px;background:#ddd}
+#info .tabs button.on{background:#ffe14a}#info h2{margin:8px 0;font-size:28px}#info h3{margin:18px 0 6px;color:#ffe14a}
+#info img{display:block;max-width:100%;margin:0 auto;background:#ffffff14;border-radius:12px}
+#info table{width:100%;border-collapse:collapse}#info td,#info th{border:1px solid #ffffff40;padding:6px 8px;text-align:left;vertical-align:top}#info th{background:#ffffff1c}`;document.head.append(css);
+
+const table=(head,rows)=>'<table><tr>'+head.map(h=>'<th>'+h+'</th>').join('')+'</tr>'+rows.map(r=>'<tr>'+r.map(c=>'<td>'+c+'</td>').join('')+'</tr>').join('')+'</table>';
+const moves=rows=>'<h3>Moves</h3>'+table(['Move','How to use it','Damage','Cooldown'],rows);
+const basics='<h3>Basics</h3><p>Click to punch (3 damage; the 4th hit in a row knocks them away, or slams them down if you are in the air). Hold <b>F</b> to block attacks from the front. <b>Q</b> dashes, and a forward dash ends in a punch. <b>Space</b> jumps; press it again in the air to double jump, and hold it to glide. <b>Shift</b> locks the camera. When you are stunned and your evade bar is full, <b>Q</b> breaks you free.</p>';
+const clash='<p><b>Domain clash:</b> if someone else is casting their domain, press <b>G</b> straight away. Then press the letters shown, 10 times, before they do (in a 3-way clash you also need 10 button clicks). The winner gets their domain.</p>';
+const domain=text=>'<h3>Domain (G)</h3><p>'+text+' The cooldown is 300 seconds, and dealing damage makes it charge faster.</p>'+clash;
+
+const PAGES=[
+['Regular Axel','regular','Regular Axel (grapes)','<p>260 health in a normal fight.</p>'+basics+moves([
+['1 Grape throw','Tap 1 to throw one grape','25','3s'],
+['1 Grape barrage (variant)','<b>Hold</b> 1 for half a second','25 grapes, 1 each','6.75s'],
+['2 Reversal grape','Press 2. A slow red grape that explodes','25','3s'],
+['3 Lapse grape','Press 3 on the ground. Drags a nearby enemy in and stuns them, so punch them','10','5s'],
+['3 Air Lapse (air variant)','Double jump, then press 3. Lifts them and slams them down','25','7.5s'],
+['2 Reversal combo (variant)','Press 2 <b>while Air Lapse is holding them</b>. Blasts them far away instead of the slam','25','5.4s'],
+['4 Hollow grape','Press 4, wait 2 seconds and aim. Goes through buildings and other shots','75','10s']])+
+domain('<b>Unlimited Grapes</b> lasts 10 seconds. Enemies are frozen and cannot do anything, so attack freely.')],
+
+['Evil Axel','evil','Evil Axel (mangoes)','<p>260 health in a normal fight.</p>'+basics+moves([
+['1 Mango toss','Press 1. A big mango that knocks them back','25','3s'],
+['2 Mango barrage','Press 2. 20 small mangoes','2 each (40 max)','5s'],
+['2 Mango shield (variant)','<b>Hold F</b> and press 2. A ring of mangoes soaks up damage for up to 10 seconds','Blocks 40','10s'],
+['3 Flaming mango','Press 3, wait 2 seconds and aim. Press 3 again to blow it up early. Leaves fire behind','5 blast, 10 direct hit, then burning','10s'],
+['4 Mango rush','Press 4 on the ground. Charge, launch and slam. Then use 2 or 3 while they are down for a stronger version','10 + 20','14s'],
+['4 Cutting mango (air variant)','Double jump, then press 4. Wait 2 seconds and aim. Slices buildings','75','10s']])+
+domain('<b>Malevolent Mango</b> lasts 15 seconds. Mangoes rain on enemies (about 15 damage a second unless they block) and your attacks hit 30% harder.')],
+
+['Rabbi Axelberg','Rabbi Axelberg','Rabbi Axelberg','<p><b>How to get him:</b> turn on Hard Mode and grab the kippah in one of the corners (273 health), or play him in The Battle of Rabbi Axelberg (250 health).</p>'+basics+moves([
+['1 Torah readings','Press 1. Throws a big starfruit that cuts through other shots','30','3s'],
+['1 Cutting starfruit (air variant)','Double jump, then press 1. Wait 2 seconds and aim. Slices buildings','75','10s'],
+['2 Admin protection','Press 2. A shield for 10 seconds','You take 70% less','13s after it ends'],
+['3 Victim card','Press 3 on the ground while aiming at a spot. 7 Victim card fall there and leave fire','7.5 each, then burning','10s'],
+['3 Airstrike (air variant)','Press 3 in the air. Calls 6 jet runs, B-2s and A-10s taking turns','B-2 bomb 10, A-10 missile 7.5, bullet 0.4','About 24s'],
+['4 Rabbi rage','Press 4. 60 small stars','2 each (120 max)','5s'],
+['5 New York tunnels','Press 5. Two small helpers (69 health each) chase and punch','2 per punch','15s']])+
+domain('<b>Synagogue</b> lasts 10 seconds. Stars attack the enemy (about 4 damage a second), you move and dash faster, jump higher, and your punches throw stars (9 damage).')],
+
+['IDF Axel','idf','IDF Axel (Soldier Axel)','<p>Playable in The Battle of Rabbi Axelberg. 250 health.</p>'+basics+moves([
+['1 Missile call','Press 1 and aim','7.5','3s'],
+['2 Drone swarm','Press 2 on the ground. 10 drones','5 each (50 max)','10s'],
+['2 Air strike drones (air variant)','Press 2 in the air. 5 Victim card','8.25 each','10s'],
+['3 Airstrike','Look at an enemy and press 3. An A-10 attacks them. You hold 5 uses, and one comes back every 10 seconds','Bullet 0.8, missile 7.5','0.5s'],
+['4 Artillery','Press 4 and aim. 8 shells land around that spot','7.5 each, then burning','12s']])+
+'<h3>M1 Abrams tank (G)</h3><p>Instead of a domain he gets into a tank with its own 120 health. It cannot jump, dash or be stunned, but it is slower. If it is destroyed, he takes 75 damage and is knocked down. The cooldown is 300 seconds.</p>'+
+table(['Tank control','What it does','Damage'],[['Click (cannon)','Big shell, reloads in about 1 second','20'],['Click and hold (machine gun)','Very fast fire, but it can overheat','1.2 per bullet'],['1 Switch gun','Swaps between cannon and machine gun','-'],['2 Radar','Shows enemies for 5 seconds (15s cooldown)','-'],['3 Eject','Get out of the tank','-']])+
+'<p>He never clashes himself: his ally clashes and he helps them.</p>'],
+
+['Challenge 1','battle','Challenge 1: The Battle of Rabbi Axelberg','<p>A <b>2v2</b> fight. You and a computer ally against two computer enemies. Everyone has 250 health. Open <b>Challenges</b> on the menu to play.</p><h3>Normal</h3><p>Play as IDF Axel or Rabbi Axelberg. The other one is your ally. You fight Regular Axel and Evil Axel, who can heal each other.</p><h3>Inverted button</h3><p>Tick <b>Inverted</b> to swap sides. You play as Regular Axel or Evil Axel, with the other as your ally, against IDF Axel and Rabbi Axelberg.</p><h3>The Heal move (inverted only)</h3>'+
+table(['How','Heals','Cooldown'],[['Stand near your ally and press <b>5</b>. You send them a fruit, and you both hold still for about a second','30 to 50 health','10s']])+'<p>Your ally can heal you too. You cannot heal yourself.</p>'],
+
+['Challenge 2','store','Challenge 2: Axel Pearl Store','<p>You throw poop (brown lumps) at the other Axel from your shop, and he throws it back from his. <b>You can take 15 hits. He can take 7.</b></p><h3>Controls</h3>'+
+table(['Key','What it does'],[['WASD','Move'],['Mouse and click','Aim and throw'],['R','Eat pizza to reload your 6 lumps'],['F','Put your hand out for half a second to catch a lump and throw it back, then wait 2 seconds'],['C','Duck'],['M','Mute']])+
+'<h3>Lumps (picked at random for everyone)</h3>'+table(['Lump','How it flies','Damage'],[['Classic','Normal','1 hit'],['Big','Slower, drops more','2 hits'],['Small','Faster, drops less','Half a hit'],['Swirl','Normal','1 hit'],['Spiky','Normal','1 hit']])+
+'<h3>Watch out</h3><p>Every hit on you makes the screen 20% browner (95% at most). It fades 1% a second, but stays if you lose.</p><p>Axel eats rice and soup to reload. He is slower than you until he drops under half health, then he is nearly as fast.</p><h3>The food guy</h3><p>A man walks along the road with a horse pulling his food truck. If anyone hits him, his horse or his truck, he gets angry and throws a lump back at whoever did it.</p>']];
+
+// "photos": render the real game models once
+let pics;
+function photos(){if(pics)return pics;pics={};try{
+const r=new T.WebGLRenderer({antialias:true,alpha:true,preserveDrawingBuffer:true});r.outputEncoding=T.LinearEncoding;
+const make1=kind=>{const f=model(kind==='evil'?1:0);
+if(kind==='Rabbi Axelberg')powerUpOutfit(f);
+if(kind==='idf')window.dressSoldier(f);
+if(kind==='store'){while(f.mouth.children.length)f.mouth.remove(f.mouth.children[0]);for(const[x,y]of[[-.12,2.39],[0,2.41],[.12,2.39],[-.06,2.3],[.06,2.3],[0,2.21]])M(SPH,0x4e2f18,f.mouth,.085,.085,.085,x,y,.46)}
+return f.g};
+for(const[name,list]of[['regular',['regular']],['evil',['evil']],['Rabbi Axelberg',['Rabbi Axelberg']],['idf',['idf']],['battle',['idf','Rabbi Axelberg','regular','evil']],['store',['store']]]){
+const s=new T.Scene();s.add(new T.HemisphereLight(0xffffff,0x554466,1.1));const l=new T.DirectionalLight(0xffffff,.9);l.position.set(3,5,6);s.add(l);
+list.forEach((k,i)=>{const g=make1(k);g.position.set((i-(list.length-1)/2)*1.7+(list.length>1?(i<2?-.4:.4):0),0,0);s.add(g)});
+const w=list.length>1?640:260,h=320,c=new T.PerspectiveCamera(35,w/h,.1,50);c.position.set(0,2,list.length>1?6.6:5.8);c.lookAt(V(0,1.7,0));r.setSize(w,h,false);r.render(s,c);pics[name]=r.domElement.toDataURL()}
+r.dispose();r.forceContextLoss()}catch(e){console.warn('Info photos failed',e)}return pics}
+
+const btn=document.createElement('button');btn.id='infobtn';btn.textContent='ⓘ';btn.title='Info';$('menu').append(btn);
+const panel=document.createElement('div');panel.id='info';panel.hidden=true;panel.innerHTML='<div class="wrap"><div class="tabs"></div><div class="page"></div></div>';document.body.append(panel);
+const tabs=panel.querySelector('.tabs'),page=panel.querySelector('.page');
+function show(i){const[,pic,title,body]=PAGES[i],src=photos()[pic];page.innerHTML='<h2>'+title+'</h2>'+(src?'<img alt="'+title+'" src="'+src+'">':'')+body;[...tabs.children].forEach((b,j)=>b.classList.toggle('on',j===i));panel.scrollTop=0}
+PAGES.forEach(([name],i)=>{const b=document.createElement('button');b.textContent=name;b.onclick=()=>show(i);tabs.append(b)});
+const close=document.createElement('button');close.textContent='✕ Close';close.onclick=()=>panel.hidden=true;tabs.after(close);
+btn.onclick=()=>{$('setpanel').hidden=true;panel.hidden=false;show(0)};
+addEventListener('keydown',e=>{if(e.key==='Escape')panel.hidden=true});
 })();
 </script>
 </body></html>

@@ -1049,15 +1049,15 @@ lift+=(.5-lift)*reach;if(eat)lift=-.5;
 hand.rotation.set(lift,.12+.1*reach,0);hand.position.set((.34-.14*reach)*Math.min(1,cam.aspect),-.42,-.12-push-.08*reach);
 held.visible=!eat&&ammo>0&&reach===0&&(swingT===0||swingT<.08);
 me.g.position.set(pos.x+Math.sin(yaw)*.05,cam.position.y-2,pos.z+Math.cos(yaw)*.05);me.g.rotation.y=yaw+Math.PI;
-const walk=!done&&(keys.w||keys.s||keys.a||keys.d);me.legs.forEach((l,i)=>l.a.rotation.x=walk?Math.sin(performance.now()/90+i*Math.PI)*.6:0)}
+const walk=!done&&(keys.w||keys.s||keys.a||keys.d||joy.x||joy.y);me.legs.forEach((l,i)=>l.a.rotation.x=walk?Math.sin(performance.now()/90+i*Math.PI)*.6:0)}
 function munch(){if(done||eat||ammo===6)return;eat=1.6;food='🍛';snd.munch();say('Munch munch...',1.6)}
 function finish(t){done=true;say(t,1e9);$$('sbagain').hidden=false;document.exitPointerLock&&document.exitPointerLock()}
-function reset(){build();lumps=[];splats=[];keys={};yaw=0;pitch=0;pos=V(0,0,11);hand=makeHand();cam.add(hand);scene.add(cam);reach=0;swingT=0;me=makeBody();aim=false;dots=Array.from({length:24},()=>{const m=ball(0xffffff,.045,scene);m.material=new T.MeshBasicMaterial({color:0xffffff,transparent:true,opacity:.85});m.visible=false;return m});nextKind=pick();setHeld(held,nextKind);cart=vendor();hp=ME_HP;ammo=6;eat=0;cool=0;catchT=0;catchCd=0;done=false;foes=[worker()];$$('sbstick').innerHTML='';hits=0;$$('sbtint').style.opacity=0;$$('sbagain').hidden=true;say('Splat Axel!',3)}
+function reset(){build();lumps=[];splats=[];keys={};yaw=0;pitch=0;pos=V(0,0,11);hand=makeHand();cam.add(hand);scene.add(cam);reach=0;swingT=0;me=makeBody();aim=false;joyReset();if($$('sbduck'))$$('sbduck').style.background='';dots=Array.from({length:24},()=>{const m=ball(0xffffff,.045,scene);m.material=new T.MeshBasicMaterial({color:0xffffff,transparent:true,opacity:.85});m.visible=false;return m});nextKind=pick();setHeld(held,nextKind);cart=vendor();hp=ME_HP;ammo=6;eat=0;cool=0;catchT=0;catchCd=0;done=false;foes=[worker()];$$('sbstick').innerHTML='';hits=0;$$('sbtint').style.opacity=0;$$('sbagain').hidden=true;say('Splat Axel!',3)}
 const bar=(v,max)=>'█'.repeat(Math.floor(v))+(v%1?'▌':'')+'░'.repeat(Math.floor(max-v));
 function step(dt){msg-=dt;if(msg<=0)$$('sbmsg').textContent='';cool-=dt;
 if(catchT>0){catchT-=dt;if(catchT<=0)catchCd=2}else catchCd=Math.max(0,catchCd-dt);
 if(!done){if(eat){eat=Math.max(0,eat-dt);if(!eat){ammo=6;say('Reloaded!',1);snd.ready()}}
-const f=(keys.w?1:0)-(keys.s?1:0),s=(keys.d?1:0)-(keys.a?1:0),sp=(eat?2.5:aim?2:5)*dt,nx=Math.max(-7.3,Math.min(7.3,pos.x+(-Math.sin(yaw)*f+Math.cos(yaw)*s)*sp)),nz=Math.max(8.6,Math.min(14.3,pos.z+(-Math.cos(yaw)*f-Math.sin(yaw)*s)*sp));
+const f=(keys.w?1:0)-(keys.s?1:0)-joy.y,s=(keys.d?1:0)-(keys.a?1:0)+joy.x,sp=(eat?2.5:aim?2:5)*dt,nx=Math.max(-7.3,Math.min(7.3,pos.x+(-Math.sin(yaw)*f+Math.cos(yaw)*s)*sp)),nz=Math.max(8.6,Math.min(14.3,pos.z+(-Math.cos(yaw)*f-Math.sin(yaw)*s)*sp));
 pvx=(nx-pos.x)/(dt||1);pvz=(nz-pos.z)/(dt||1);pos.set(nx,0,nz)}
 const duck=keys.c;if(edge&&!document.pointerLockElement)yaw-=edge*2.5*dt;cam.position.set(pos.x,duck?.9:2,pos.z);cam.rotation.set(pitch,yaw,0);poseMe(dt);aiming(dt);
 for(const e of foes){const p=e.g.position;if(Math.abs(e.tx-p.x)<.2)e.tx=R(-6.5,6.5);p.x+=Math.sign(e.tx-p.x)*foeSpeed(e)*dt;e.duck-=dt;p.y=e.duck>0?-1:0;e.g.lookAt(pos.x,p.y,pos.z);e.swing=Math.max(0,e.swing-dt);e.next-=dt;
@@ -1093,6 +1093,15 @@ for(let i=0;i<1500;i++){v.y-=14*K.g/480;p.addScaledVector(v,1/480);if(p.y<.1||so
 far=path.length*.8; // most of the drop, but not the landing
 const side=V(Math.cos(yaw),0,-Math.sin(yaw));
 dots.forEach((m,i)=>{const k=(i+1)/dots.length,j=Math.min(path.length-1,Math.round(far*(.04+.96*k)));m.position.copy(path[j]).addScaledVector(side,.3*(1-k)**3);m.position.y-=.3*(1-k)**3;m.scale.setScalar(1-.5*k)})}
+let joy={x:0,y:0,id:null},joyReset=()=>{};
+function joystick(){const base=document.createElement('div'),knob=document.createElement('div');
+base.style.cssText='position:absolute;left:24px;bottom:44px;width:140px;height:140px;border-radius:50%;background:#0005;border:2px solid #fff8;touch-action:none';
+knob.style.cssText='position:absolute;left:40px;top:40px;width:60px;height:60px;border-radius:50%;background:#fffc;pointer-events:none';base.append(knob);root.append(base);
+const move=e=>{const r=base.getBoundingClientRect();let x=(e.clientX-r.left-r.width/2)/45,y=(e.clientY-r.top-r.height/2)/45;const l=Math.hypot(x,y);if(l>1){x/=l;y/=l}knob.style.transform=`translate(${x*45}px,${y*45}px)`;joy.x=l<.15?0:x;joy.y=l<.15?0:y};
+joyReset=()=>{joy.x=joy.y=0;joy.id=null;knob.style.transform=''};
+base.onpointerdown=e=>{e.preventDefault();if(joy.id!==null)return;joy.id=e.pointerId;base.setPointerCapture(e.pointerId);move(e)};
+base.onpointermove=e=>{if(e.pointerId===joy.id)move(e)};
+base.onpointerup=base.onpointercancel=base.onlostpointercapture=e=>{if(e.pointerId===joy.id)joyReset()}}
 function open(){audio();if(!root){root=document.createElement('div');root.style.cssText='position:fixed;inset:0;z-index:50;touch-action:none;user-select:none;color:#fff;font:bold 18px sans-serif;text-shadow:0 2px 3px #000';
 root.innerHTML='<div id="sbtint" style="position:absolute;inset:0;background:#4a2c17;opacity:0;pointer-events:none;transition:opacity .3s"></div><div style="position:absolute;left:50%;top:50%;margin:-14px 0 0 -6px;pointer-events:none">+</div><div id="sbstick" style="position:absolute;inset:0;pointer-events:none"></div><div id="sbhud" style="position:absolute;left:12px;top:12px;white-space:pre-wrap"></div><div id="sbmsg" style="position:absolute;width:100%;top:22%;text-align:center;font-size:26px;pointer-events:none"></div><div id="sbfood" style="position:absolute;width:100%;bottom:12%;text-align:center;font-size:110px;pointer-events:none"></div><div style="position:absolute;width:100%;bottom:6px;text-align:center;font-size:13px;pointer-events:none">WASD move, mouse aim, click throw, R eat to reload, F catch, C duck, hold right click to aim, M mute, Esc exit</div><div id="sbbtns" style="position:absolute;right:10px;top:10px;display:flex;gap:6px"><button id="sbagain">Play again</button><button id="sbexit">Exit</button></div>';
 document.body.append(root);ren=new T.WebGLRenderer({antialias:true});ren.setSize(innerWidth,innerHeight);ren.domElement.style.cssText='position:absolute;inset:0;z-index:-1';root.prepend(ren.domElement);
@@ -1100,10 +1109,12 @@ $$('sbagain').onclick=reset;if(!touch)$$('sbexit').style.display='none';
 document.addEventListener('pointerlockchange',()=>{if(on&&!done&&!document.pointerLockElement)setTimeout(()=>{if(on&&document.hasFocus())$$('sbexit').click()},50)});
 $$('sbexit').onclick=()=>{on=window.storeWars=false;cancelAnimationFrame(raf);root.style.display='none';document.exitPointerLock&&document.exitPointerLock()};
 let drag=null;const c=ren.domElement,look=(x,y)=>{yaw-=x*.004;pitch=Math.max(-1,Math.min(1,pitch-y*.004))};
-c.style.cursor='none';c.onpointerdown=e=>{drag=[e.clientX,e.clientY];if(e.pointerType==='mouse'){lock();if(e.button===0)fire()}};
-addEventListener('pointerup',()=>drag=null);addEventListener('pointermove',e=>{if(!on||done)return;if(e.pointerType==='mouse'){look(e.movementX,e.movementY);const q=e.clientX/innerWidth;edge=q<.08?-1:q>.92?1:0}else if(drag){look(e.clientX-drag[0],e.clientY-drag[1]);drag=[e.clientX,e.clientY]}});
-if(touch)[['▲','w',70,110],['▼','s',70,40],['◀','a',8,40],['▶','d',132,40],['Duck','c',8,180],['Throw',fire,-20,100],['Eat',munch,-20,180],['Catch',grab,-20,260]].forEach(([n,k,x,y])=>{const b=document.createElement('button');b.textContent=n;b.style.cssText=`padding:0;font-size:15px;position:absolute;width:60px;height:60px;bottom:${y}px;${x<0?'right:'+-x:'left:'+x}px;touch-action:none`;
-b.onpointerdown=()=>{if(typeof k==='function')k();else keys[k]=true};b.onpointerup=b.onpointercancel=b.onpointerleave=()=>{if(typeof k==='string')keys[k]=false};root.append(b)});
+c.style.cursor='none';c.onpointerdown=e=>{if(e.pointerType!=='mouse'){drag=[e.clientX,e.clientY];drag.id=e.pointerId}if(e.pointerType==='mouse'){lock();if(e.button===0)fire()}};
+for(const n of['pointerup','pointercancel'])addEventListener(n,e=>{if(drag&&e.pointerId===drag.id)drag=null});addEventListener('pointermove',e=>{if(!on||done)return;if(e.pointerType==='mouse'){look(e.movementX,e.movementY);const q=e.clientX/innerWidth;edge=q<.08?-1:q>.92?1:0}else if(drag&&e.pointerId===drag.id){look(e.clientX-drag[0],e.clientY-drag[1]);drag[0]=e.clientX;drag[1]=e.clientY}});
+if(touch)joystick();
+if(touch)[['Duck','c',8,200],['Throw',fire,-20,100],['Eat',munch,-20,180],['Catch',grab,-20,260]].forEach(([n,k,x,y])=>{const b=document.createElement('button');b.textContent=n;b.style.cssText=`padding:0;font-size:15px;position:absolute;width:60px;height:60px;bottom:${y}px;${x<0?'right:'+-x:'left:'+x}px;touch-action:none`;
+if(k==='c')b.id='sbduck';
+b.onpointerdown=()=>{if(k==='c'){keys.c=!keys.c;b.style.background=keys.c?'#ffc62e':'';return}if(typeof k==='function')k();else keys[k]=true};b.onpointerup=b.onpointercancel=b.onpointerleave=()=>{if(typeof k==='string'&&k!=='c')keys[k]=false};root.append(b)});
 for(const type of['keydown','keyup'])addEventListener(type,e=>{if(!on)return;e.stopImmediatePropagation();e.preventDefault();const k=e.key.toLowerCase(),d=type==='keydown';keys[k]=d;if(d&&!e.repeat){if(k==='r')munch();if(k==='f')grab();if(k==='m'){muted=!muted;say(muted?'Sound off':'Sound on',1)}if(k===' ')fire();if(k==='escape')$$('sbexit').click()}},true)}
 root.style.display='block';on=window.storeWars=true;reset();ren.setSize(innerWidth,innerHeight);last=performance.now();raf=requestAnimationFrame(loop)}
 addEventListener('resize',()=>{if(on){ren.setSize(innerWidth,innerHeight);cam.aspect=innerWidth/innerHeight;cam.updateProjectionMatrix()}});
